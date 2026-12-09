@@ -69,10 +69,10 @@ def get_safe_route(origin: tuple[float, float], dest: tuple[float, float]) -> tu
 def _mock_donations(lat: float, lon: float) -> list[dict]:
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
     return [
-        {"id": "evt_mock_1", "name": "Donor Darah Kampus (contoh)", "organizer": "PMI Kota Bandung",
+        {"id": "evt_mock_1", "name": "Donor Darah Kampus (contoh)", "organizer": "PMI Kota Bandung", "address": "Lokasi simulasi",
          "lat": round(lat + 0.01, 5), "lon": round(lon + 0.008, 5), "opens_at": _iso(now + timedelta(hours=2)),
          "closes_at": _iso(now + timedelta(hours=8)), "slots_free": 14, "status": "open", "distance_m": 1500},
-        {"id": "evt_mock_2", "name": "Donor Darah Balai Warga (contoh)", "organizer": "UDD PMI",
+        {"id": "evt_mock_2", "name": "Donor Darah Balai Warga (contoh)", "organizer": "UDD PMI", "address": "Lokasi simulasi",
          "lat": round(lat - 0.015, 5), "lon": round(lon - 0.01, 5), "opens_at": _iso(now + timedelta(days=1)),
          "closes_at": _iso(now + timedelta(days=1, hours=6)), "slots_free": 30, "status": "open",
          "distance_m": 2300},

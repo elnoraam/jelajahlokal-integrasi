@@ -141,3 +141,26 @@ def test_invalid_risk_format_marks_city_unavailable(fresh, monkeypatch):
     monkeypatch.setattr(upstream, "call", lambda s, m, u, **kw: bad if u.endswith("/status") else orig(s, m, u, **kw))
     d = client.get("/api/trip-brief/3").json()["data"]
     assert d["city"]["available"] is False
+
+
+def test_nearby_matches_mobile_contract(fresh):
+    r = client.get("/api/nearby/3")
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) == {"data", "meta"}
+    assert body["data"][0]["id"] == "evt_1" and body["meta"]["total"] == 1
+    assert {"source", "stale", "updated_at", "total"} <= set(body["meta"])
+
+
+def test_nearby_errors(fresh):
+    assert client.get("/api/nearby/99").status_code == 404
+    assert client.get("/api/nearby/0").status_code == 422
+    fresh.down = {"donorkita"}
+    r = client.get("/api/nearby/3")
+    assert r.status_code == 503 and "DonorKita" in r.json()["error"]["message"]
+
+
+def test_root_health_and_cors():
+    assert client.get("/health").json()["status"] == "ok"
+    r = client.get("/api/health", headers={"Origin": "http://localhost:8081"})
+    assert r.headers.get("access-control-allow-origin") == "*"

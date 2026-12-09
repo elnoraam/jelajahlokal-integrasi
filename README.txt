@@ -18,6 +18,9 @@ bukan KotaSiaga atau DonorKita langsung, sehingga API key kelompok lain hanya ad
       destination_id = id dari JelajahLokal. from_lat dan from_lon opsional (harus berpasangan);
       bila diisi, bagian safe_route ikut dihitung. radius_m 100 sampai 10000.
   GET /api/donation-events?lat=&lon=&radius_m=3000
+  GET /api/nearby/{destination_id}
+      kegiatan donor dalam radius 3 km dari koordinat destinasi; kontrak yang dipakai aplikasi mobile:
+      {"data": [kegiatan], "meta": {source, stale, updated_at, total}}. Juga tersedia GET /health.
 Dokumentasi interaktif: /docs (Swagger) saat layanan berjalan.
 
 Bentuk respons: {"data": {...}, "meta": {"updated_at", "source": "live|mock", "stale"}}.
@@ -78,7 +81,7 @@ Di sisi JelajahLokal (core di STB): docker compose logs core | grep xcall
 Screenshot log dan respons trip-brief ditunjukkan di video.
 
 7. PENGUJIAN
-  python -m pytest -q        (10 pengujian: tiga sumber digabung, rute opsional, validasi parameter,
+  python -m pytest -q        (13 pengujian: tiga sumber digabung, rute opsional, validasi parameter,
                               404, satu sumber mati, salinan stale, core mati 503, mode mock, format tidak dikenal)
 Pengujian memakai sumber tiruan, sehingga tidak butuh jaringan atau key.
 

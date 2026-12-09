@@ -8,8 +8,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import sources
@@ -18,6 +19,7 @@ from .upstream import UpstreamError
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 app = FastAPI(title="JelajahLokal Layanan Integrasi", version="1.0.0",
               description="Ringkasan perjalanan: destinasi + risiko dan rute aman (KotaSiaga) + kegiatan donor darah (DonorKita).")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
 router = APIRouter(prefix="/api")
 
 
@@ -70,6 +72,27 @@ def _donations(lat: float, lon: float, radius_m: int) -> dict:
 @router.get("/health", summary="Cek layanan hidup")
 def health():
     return {"status": "ok", "service": "integration", "version": app.version}
+
+
+@app.get("/health", include_in_schema=False)
+def health_root():
+    return {"status": "ok", "service": "integration", "version": app.version}
+
+
+@router.get("/nearby/{destination_id}", summary="Kegiatan donor di sekitar destinasi (dipakai aplikasi mobile)")
+def nearby(destination_id: int = Path(ge=1, le=2_147_483_647)):
+    """Kontrak yang sudah dipakai aplikasi mobile: {data: [kegiatan], meta: {source, stale, updated_at, total}}."""
+    try:
+        dest, _ = sources.get_destination(str(destination_id))
+    except UpstreamError as exc:
+        if exc.status == 404:
+            raise HTTPException(404, "Destinasi tidak ditemukan.")
+        raise HTTPException(503, "Layanan JelajahLokal belum dapat diakses.")
+    try:
+        items, stale, source = sources.get_donation_events(dest["lat"], dest["lon"], 3000)
+    except UpstreamError:
+        raise HTTPException(503, "Layanan DonorKita belum dapat diakses.")
+    return {"data": items, "meta": {"source": source, "stale": stale, "updated_at": _now(), "total": len(items)}}
 
 
 @router.get("/trip-brief/{destination_id}", summary="Ringkasan perjalanan ke satu destinasi")
