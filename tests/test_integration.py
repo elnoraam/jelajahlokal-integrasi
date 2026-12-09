@@ -150,6 +150,12 @@ def test_nearby_matches_mobile_contract(fresh):
     assert set(body) == {"data", "meta"}
     assert body["data"][0]["id"] == "evt_1" and body["meta"]["total"] == 1
     assert {"source", "stale", "updated_at", "total"} <= set(body["meta"])
+    event = body["data"][0]
+    assert isinstance(event["id"], str) and event["id"]
+    assert isinstance(event["name"], str) and event["name"]
+    assert event["opens_at"] == "2026-12-12T02:00:00Z"
+    assert type(event["slots_free"]) is int and event["slots_free"] == 10
+    assert type(event["distance_m"]) in (int, float) and event["distance_m"] == 1200
 
 
 def test_nearby_errors(fresh):
